@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .chat_tools import normalize_tools
 from .grok_auth import GrokAuth, GrokTokens, _validate_url
 from .types import LLMResponse, ToolCall, Usage
 
@@ -60,23 +61,6 @@ def _http_error(status: int) -> GrokAPIError:
         f"Grok API error (HTTP {status}). " + details.get(status, "Request failed; upstream body omitted."),
         status_code=status,
     )
-
-
-def _tools(tools: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    result = []
-    for tool in tools:
-        if tool.get("type", "function") != "function":
-            raise ValueError("Grok adapter supports function tools only.")
-        if isinstance(tool.get("function"), Mapping):
-            function = dict(tool["function"])
-        else:
-            function = {k: tool[k] for k in ("name", "description", "parameters", "strict") if k in tool}
-            if "input_schema" in tool and "parameters" not in function:
-                function["parameters"] = tool["input_schema"]
-        if not isinstance(function.get("name"), str) or not function["name"].strip():
-            raise ValueError("Each function tool must have a nonempty name.")
-        result.append({"type": "function", "function": function})
-    return result
 
 
 async def _sse(response: httpx.Response) -> AsyncIterator[dict[str, Any]]:
@@ -211,7 +195,7 @@ class GrokOAuthClient:
             raise ValueError("messages must not be empty.")
         payload: dict[str, Any] = {"model": selected, "messages": history, "stream": stream}
         if tools is not None:
-            payload["tools"] = _tools(tools)
+            payload["tools"] = normalize_tools(tools)
         if extra_body:
             if {"model", "messages", "input", "instructions", "tools", "stream"}.intersection(extra_body):
                 raise ValueError("Use named arguments instead of overriding routing/input fields in extra_body.")

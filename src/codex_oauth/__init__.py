@@ -19,18 +19,21 @@ from .client import (
     extract_tool_calls,
     messages_to_response_input,
 )
+from .cursor import CursorError, CursorOAuthClient
 from .grok import GrokAPIError, GrokOAuthClient
 from .grok_auth import GrokAuth, GrokAuthError, GrokTokens, load_grok_tokens
 from .types import LLMResponse, ToolCall, Usage
 
 
-def create_client(provider: str = "codex", **kwargs: Any) -> CodexOAuthClient | GrokOAuthClient:
+def create_client(provider: str = "codex", **kwargs: Any) -> CodexOAuthClient | GrokOAuthClient | CursorOAuthClient:
     """Select a transport explicitly; credentials never route by model-name guessing."""
     if provider == "codex":
         return CodexOAuthClient(**kwargs)
     if provider == "grok":
         return GrokOAuthClient(**kwargs)
-    raise ValueError("provider must be 'codex' or 'grok'.")
+    if provider == "cursor":
+        return CursorOAuthClient(**kwargs)
+    raise ValueError("Unknown provider. Choose codex, grok, or cursor.")
 
 
 __all__ = [
@@ -40,6 +43,8 @@ __all__ = [
     "CodexOAuthClient",
     "CodexOAuthError",
     "CodexTokens",
+    "CursorError",
+    "CursorOAuthClient",
     "GrokAPIError",
     "GrokAuth",
     "GrokAuthError",
