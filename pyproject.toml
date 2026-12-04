@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "codex-oauth"
 version = "0.1.0"
-description = "Experimental Python clients for local Codex and Grok CLI OAuth sessions."
+description = "Experimental Python clients for local Codex, Grok, and Cursor account sessions."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -37,6 +37,9 @@ codex-oauth = "codex_oauth.cli:main"
 [project.urls]
 Homepage = "https://github.com/zeron-G/codex_oauth"
 Issues = "https://github.com/zeron-G/codex_oauth/issues"
+
+[tool.setuptools.package-data]
+codex_oauth = ["cursor_bridge.cjs"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

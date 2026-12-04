@@ -1,8 +1,12 @@
 # codex_oauth
 
-Experimental Python clients for using local Codex ChatGPT and Grok CLI sign-in caches as LLM transports.
+Experimental Python clients for using local Codex, Grok and Cursor account sessions as LLM transports.
+
+**Cursor:** Browser sign-in and caller-executed function tools use the official local Cursor SDK. See the [setup and tool round trip](docs/cursor.md).
 
 **Grok OAuth support:** see the [Grok setup and agent integration guide](docs/grok.md) for login, refresh, streaming, tool calls, model discovery and security limitations. Use `GrokOAuthClient` or `create_client("grok")`, or select `codex-oauth --provider grok` on the CLI. This is a Python SDK, not a hosted API proxy server.
+
+**Antigravity personal subscriptions:** Google's [FAQ](https://antigravity.google/docs/faq) restricts using the personal CLI login in an external coding agent. There is currently no Antigravity provider in the package.
 
 Existing Codex imports and CLI commands remain the default. The sections below describe the original **Codex provider**; Grok has separate credentials and a native Chat Completions transport.
 
