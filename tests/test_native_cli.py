@@ -61,7 +61,7 @@ def upstream():
 def cli(args, env, *, native=True, stdin=""):
     command = [BINARY] if native else [sys.executable, "-m", "codex_oauth.cli"]
     return subprocess.run([*command, *args], input=stdin, text=True, encoding="utf-8",
-                          capture_output=True, timeout=15, env=env)
+                          capture_output=True, timeout=15, env=env, check=False)
 
 
 def event(value):
