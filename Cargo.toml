@@ -1,0 +1,28 @@
+[package]
+name = "codex-oauth"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Async Rust clients for local Codex, Grok and Cursor sessions"
+license = "MIT"
+repository = "https://github.com/zeron-G/codex_oauth"
+include = [
+    "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/docs/*.md",
+    "/src/*.rs", "/src/codex_oauth/cursor_bridge.cjs", "/examples/*.rs",
+    "/tests/native.rs", "/tests/fixtures/cursor-sdk.cjs",
+]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls-native-roots"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "time", "io-util", "sync"] }
+tokio-util = { version = "0.7", features = ["io"] }
