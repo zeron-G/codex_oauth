@@ -1,10 +1,27 @@
 # codex_oauth
 
-Experimental Python clients for using local Codex, Grok and Cursor account sessions as LLM transports.
+Async Rust library and CLI for using local Codex, Grok and Cursor account sessions as LLM transports. The native executable uses Rust for account loading, token rotation, HTTP, streaming and tool-call handling. Cursor also uses Node.js and the official Cursor SDK.
+
+## Rust quick start
+
+From the repository root, with Rust 1.89 or later:
+
+~~~sh
+cargo build --release --locked
+cargo run --locked -- --help
+cargo run --locked -- --json "Say hello"
+cargo install --locked --path .
+~~~
+
+The default provider is Codex. Use `--provider grok` or `--provider cursor` to select a different account. The Rust binary and the Python package install a command named `codex-oauth`. When both are installed, `cargo run --locked --` and `python -m codex_oauth.cli` select the implementation explicitly.
+
+Rust callers construct a `Client` from `Config` and pass a `Request` to `complete`, `create_response` or `stream_events`. A request can contain text input or message history, instructions, model selection and function declarations. The streaming callback receives each native event as it arrives. Keep a Cursor client alive across tool replies and call `close().await` to discard a pending run. See the [compiled Rust example](examples/quick_chat.rs) and [migration plan and compatibility checks](docs/rust-migration.md).
+
+The Python distribution remains available for applications using the original async Python interface and injectable httpx clients.
 
 **Cursor:** Browser sign-in and caller-executed function tools use the official local Cursor SDK. See the [setup and tool round trip](docs/cursor.md).
 
-**Grok OAuth support:** see the [Grok setup and agent integration guide](docs/grok.md) for login, refresh, streaming, tool calls, model discovery and security limitations. Use `GrokOAuthClient` or `create_client("grok")`, or select `codex-oauth --provider grok` on the CLI. This is a Python SDK, not a hosted API proxy server.
+**Grok OAuth support:** see the [Grok setup and agent integration guide](docs/grok.md) for login, refresh, streaming, tool calls, model discovery and security limitations. Use `GrokOAuthClient` or `create_client("grok")`, or select `codex-oauth --provider grok` on the CLI. Both libraries connect directly to the provider.
 
 **Antigravity personal subscriptions:** Google's [FAQ](https://antigravity.google/docs/faq) restricts using the personal CLI login in an external coding agent. There is currently no Antigravity provider in the package.
 
@@ -45,7 +62,7 @@ The Codex backend currently requires an `instructions` field. If you do not pass
 
 Quota accounting is server-side and is not returned in the response payload. This client can confirm the transport path and authentication source; the exact quota bucket is controlled by OpenAI's backend.
 
-## Install
+## Python compatibility installation
 
 ```powershell
 git clone https://github.com/zeron-G/codex_oauth.git
@@ -127,8 +144,8 @@ Other useful environment variables:
 
 This repository ships with GitHub Actions workflows:
 
-- `ci.yml`: runs lint, tests, bytecode compilation, package build, and package metadata checks on pushes and pull requests.
-- `release.yml`: builds distributions for `v*` tags, uploads release artifacts, creates a GitHub release, and can optionally publish to PyPI when the repository variable `PYPI_PUBLISH` is set to `true` and PyPI trusted publishing is configured.
+- `ci.yml` builds and tests the Rust CLI and library on Linux, macOS and Windows, runs offline wire comparisons with Python, and checks the Python package.
+- `release.yml`: builds native CLI archives and Python distributions for `v*` tags, uploads release artifacts, creates a GitHub release, and can optionally publish to PyPI when the repository variable `PYPI_PUBLISH` is set to `true` and PyPI trusted publishing is configured.
 - `live-smoke.yml`: manual workflow for real LLM calls through Codex OAuth. Add `CODEX_OAUTH_ACCESS_TOKEN`, optional `CODEX_OAUTH_REFRESH_TOKEN`, and optional `CODEX_OAUTH_ACCOUNT_ID` as GitHub Actions secrets before running it.
 
 The default CI/CD does not run live Codex OAuth calls because GitHub Actions does not have access to your local `~/.codex/auth.json`. For local live verification:

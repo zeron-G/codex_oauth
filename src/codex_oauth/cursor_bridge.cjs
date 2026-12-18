@@ -1,4 +1,4 @@
-/* One SDK run per process. stdin/stdout carry private JSON lines to the Python host. */
+/* One SDK run per process. stdin/stdout carry private JSON lines to the calling host. */
 const { createRequire } = require("node:module");
 const { createInterface } = require("node:readline");
 const { mkdtemp, rm } = require("node:fs/promises");

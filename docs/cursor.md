@@ -4,7 +4,7 @@
 
 ## Install and sign in
 
-Install the Python package with `python -m pip install -e .` in this repository. The Cursor provider also needs Node.js 22.13 or later and the official Node SDK. On Windows PowerShell run
+Install the CLI with `cargo install --locked --path .` in this repository. Python callers can use `python -m pip install -e .`. The Cursor provider also needs Node.js 22.13 or later and the official Node SDK. On Windows PowerShell run
 
 ```powershell
 npm install --prefix "$env:LOCALAPPDATA/codex-oauth/cursor-sdk" @cursor/sdk@1.5.2

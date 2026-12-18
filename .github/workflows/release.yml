@@ -11,7 +11,32 @@ permissions:
   id-token: write
 
 jobs:
+  native:
+    name: Build Rust CLI on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - run: cargo build --locked --release --bin codex-oauth
+      - name: Archive native CLI
+        shell: pwsh
+        run: |
+          $target = ((rustc -vV | Select-String '^host: ') -replace '^host: ', '').Trim()
+          $name = "codex-oauth-$target"
+          New-Item -ItemType Directory -Path artifacts | Out-Null
+          if ($IsWindows) {
+            Compress-Archive -Path target/release/codex-oauth.exe -DestinationPath "artifacts/$name.zip"
+          } else {
+            tar -czf "artifacts/$name.tar.gz" -C target/release codex-oauth
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.os }}
+          path: artifacts/*
   build:
+    needs: native
     name: Build release distributions
     runs-on: ubuntu-latest
 
@@ -40,11 +65,20 @@ jobs:
           name: python-distributions
           path: dist/*
 
+      - name: Collect native archives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
+          path: artifacts
+          merge-multiple: true
+
       - name: Create GitHub release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/*
+          files: |
+            dist/*
+            artifacts/*
           generate_release_notes: true
 
   publish-pypi:
